@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RaMeeZ Class 5 Test</title>
+  <style>
+    :root { --blue:#2457d6; --ink:#172033; --muted:#64748b; --bg:#f3f6fc; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial, sans-serif; color:var(--ink); background:var(--bg); }
+    header { background:linear-gradient(135deg,#183a9e,#3978ef); color:white; padding:28px 16px; text-align:center; }
+    header h1 { margin:0 0 8px; font-size:clamp(25px,5vw,38px); }
+    header p { margin:0; opacity:.92; }
+    main { width:min(760px, calc(100% - 28px)); margin:24px auto 50px; }
+    .panel { background:white; border-radius:18px; padding:24px; box-shadow:0 8px 28px #182b5012; }
+    .hidden { display:none !important; }
+    h2 { margin-top:0; }
+    .subjects { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:12px; margin:20px 0; }
+    button { border:0; border-radius:11px; padding:13px 17px; font-weight:700; cursor:pointer; font-size:15px; }
+    button:focus { outline:3px solid #a9c3ff; outline-offset:2px; }
+    .subject { background:#edf2ff; color:#2148ac; min-height:58px; }
+    .primary { background:var(--blue); color:white; }
+    .secondary { background:#e9eef8; color:#24324b; }
+    .topline { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:14px; margin-bottom:12px; }
+    .bar { height:9px; background:#e8edf7; border-radius:20px; overflow:hidden; margin:10px 0 22px; }
+    .bar span { display:block; height:100%; background:#3978ef; width:0; transition:width .2s; }
+    #question { font-size:21px; line-height:1.45; margin:18px 0; }
+    #options { display:grid; gap:10px; }
+    .option { text-align:left; background:#f5f7fb; color:#24324b; border:2px solid transparent; }
+    .option.selected { border-color:var(--blue); background:#edf2ff; }
+    .actions { display:flex; justify-content:space-between; gap:10px; margin-top:22px; }
+    .actions button { flex:1; }
+    .result { text-align:center; }
+    .score { font-size:46px; color:var(--blue); font-weight:800; margin:14px 0; }
+    .note { color:var(--muted); font-size:14px; line-height:1.5; }
+    footer { text-align:center; color:#718096; padding:0 12px 24px; font-size:13px; }
+    @media(max-width:480px) { .panel{padding:18px;} .actions{flex-direction:column;} }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>RaMeeZ Class 5 Test</h1>
+    <p>Practice English, Mathematics, Science and Urdu</p>
+  </header>
+
+  <main>
+    <section id="home" class="panel">
+      <h2>Welcome, Student! 👋</h2>
+      <p>Choose a subject and take a short practice test. Each test has 18 questions, worth 5 marks each.</p>
+      <p><strong>Total marks: 90</strong></p>
+      <div class="subjects">
+        <button class="subject" onclick="startTest('English')">📘 English</button>
+        <button class="subject" onclick="startTest('Mathematics')">➗ Mathematics</button>
+        <button class="subject" onclick="startTest('Science')">🔬 Science</button>
+        <button class="subject" onclick="startTest('Urdu')">📗 Urdu</button>
+      </div>
+      <p class="note">This is a starter practice app. Questions are built into this HTML file and can be edited in the code.</p>
+    </section>
+
+    <section id="quiz" class="panel hidden">
+      <div class="topline">
+        <span id="subjectName"></span>
+        <span id="counter"></span>
+        <span>5 marks per question</span>
+      </div>
+      <div class="bar"><span id="progress"></span></div>
+      <div id="question"></div>
+      <div id="options"></div>
+      <div class="actions">
+        <button class="secondary" onclick="goHome()">Exit test</button>
+        <button class="primary" id="nextBtn" onclick="nextQuestion()" disabled>Next question</button>
+      </div>
+    </section>
+
+    <section id="result" class="panel result hidden">
+      <h2>Test completed! 🎉</h2>
+      <div class="score" id="score"></div>
+      <p id="feedback"></p>
+      <p class="note">Your result is shown on this device. This starter version does not save results to an online database.</p>
+      <button class="primary" onclick="goHome()">Take another test</button>
+    </section>
+  </main>
+  <footer>© 2026 RaMeeZ Class 5 Test</footer>
+
+<script>
+const questionBank = {
+  English: [
+    ["Which word is a noun?", ["Run", "Beautiful", "School", "Quickly"], 2],
+    ["What is the plural of 'child'?", ["Childs", "Children", "Childes", "Childrens"], 1],
+    ["Choose the correct spelling.", ["Becaus", "Because", "Beacause", "Becose"], 1],
+    ["Which word is an adjective?", ["Blue", "Jump", "Happily", "Table"], 0],
+    ["What is the opposite of 'ancient'?", ["Old", "Modern", "Past", "Historic"], 1],
+    ["Choose the correct sentence.", ["She go to school.", "She going school.", "She goes to school.", "She gone school."], 2],
+    ["What is the past tense of 'eat'?", ["Eated", "Eating", "Ate", "Eats"], 2],
+    ["Which punctuation ends a question?", [".", ",", "!", "?"], 3],
+    ["What is a synonym of 'happy'?", ["Glad", "Angry", "Sad", "Tired"], 0],
+    ["Which is a pronoun?", ["Ali", "They", "Book", "Green"], 1],
+    ["Fill in: I ___ a student.", ["am", "is", "are", "be"], 0],
+    ["Which word is a verb?", ["Chair", "Write", "Tall", "Soft"], 1],
+    ["What is the opposite of 'empty'?", ["Full", "Small", "Open", "Light"], 0],
+    ["Choose the article: ___ apple", ["A", "An", "Thee", "No"], 1],
+    ["Which is a complete sentence?", ["In the garden", "The red ball", "Birds can fly.", "After lunch"], 2],
+    ["What is the plural of 'box'?", ["Boxs", "Boxes", "Boxies", "Boxen"], 1],
+    ["Which word means 'very big'?", ["Tiny", "Huge", "Narrow", "Short"], 1],
+    ["Choose the correct word: The sun ___ in the east.", ["rise", "rising", "rises", "rose"], 2]
+  ],
+  Mathematics: [
+    ["What is 125 + 75?", ["180", "190", "200", "210"], 2],
+    ["What is 9 × 8?", ["ого", "72", "81", "64"], 1],
+    ["What is 144 ÷ 12?", ["10", "11", "12", "14"], 2],
+    ["Which fraction is equal to one half?", ["1/3", "2/4", "3/4", "2/3"], 1],
+    ["What is the place value of 5 in 3,542?", ["5", "50", "500", "5,000"], 2],
+    ["How many sides does a hexagon have?", ["5", "6", "7", "8"], 1],
+    ["What is 3/4 of 20?", ["10", "12", "15", "16"], 2],
+    ["What is 450 - 175?", ["265", "275", "285", "295"], 1],
+    ["How many centimetres are in 1 metre?", ["10", "100", "1,000", "50"], 1],
+    ["What is the perimeter of a square with side 4 cm?", ["8 cm", "12 cm", "16 cm", "20 cm"], 2],
+    ["Which number is even?", ["17", "23", "36", "41"], 2],
+    ["What is 15 × 6?", ["80", "85", "90", "95"], 2],
+    ["What is the next number: 5, 10, 15, 20, ___?", ["22", "24", "25", "30"], 2],
+    ["How many minutes are in 2 hours?", ["60", "90", "120", "180"], 2],
+    ["What is 1,000 - 1?", ["999", "990", "100", "1,001"], 0],
+    ["Which is the largest fraction?", ["1/4", "1/2", "1/3", "1/8"], 1],
+    ["A triangle has how many angles?", ["2", "3", "4", "5"], 1],
+    ["What is 7 × 7?", ["42", "48", "49", "56"], 2]
+  ],
+  Science: [
+    ["Which planet do we live on?", ["Mars", "Earth", "Venus", "Jupiter"], 1],
+    ["Which part of a plant absorbs water?", ["Flower", "Leaf", "Root", "Fruit"], 2],
+    ["What do humans breathe in to live?", ["Oxygen", "Carbon dioxide", "Smoke", "Helium"], 0],
+    ["Which organ pumps blood?", ["Lungs", "Brain", "Heart", "Stomach"], 2],
+    ["At what temperature does water freeze (°C)?", ["0", "10", "50", "100"], 0],
+    ["Which is a source of light?", ["Moon", "Mirror", "Sun", "Stone"], 2],
+    ["What is the main source of energy for Earth?", ["Sun", "Wind", "Coal", "Moon"], 0],
+    ["Which animal is a mammal?", ["Frog", "Shark", "Dolphin", "Lizard"], 2],
+    ["Which gas do plants take in?", ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"], 1],
+    ["How many legs does an insect have?", ["4", "6", "8", "10"], 1],
+    ["Which sense organ helps us hear?", ["Eye", "Ear", "Nose", "Tongue"], 1],
+    ["What is the boiling point of water at sea level (°C)?", ["50", "75", "100", "150"], 2],
+    ["Which material is attracted to a magnet?", ["Wood", "Plastic", "Iron", "Paper"], 2],
+    ["Which part of the body helps us think?", ["Heart", "Brain", "Liver", "Kidney"], 1],
+    ["Which of these is a renewable energy source?", ["Coal", "Petrol", "Solar", "Diesel"], 2],
+    ["What do we call animals that eat only plants?", ["Carnivores", "Herbivores", "Omnivores", "Insects"], 1],
+    ["Which state of matter has a fixed shape?", ["Solid", "Liquid", "Gas", "Vapour"], 0],
+    ["What protects the Earth from much of the Sun's harmful UV rays?", ["Ozone layer", "Clouds", "Mountains", "Oceans"], 0]
+  ],
+  Urdu: [
+    ["لفظ 'کتاب' کی جمع کیا ہے؟", ["کتابیں", "کتابوں", "کتابی", "کتابا"], 0],
+    ["'دن' کا متضاد کیا ہے؟", ["صبح", "رات", "شام", "دوپہر"], 1],
+    ["'خوش' کا مترادف کیا ہے؟", ["اداس", "ناراض", "شاد", "غمگین"], 2],
+    ["جملے کے آخر میں کون سی علامت لگتی ہے؟", ["،", "؟", "۔", "!"], 2],
+    ["'لڑکا' کی مؤنث کیا ہے؟", ["لڑکی", "بچہ", "عورت", "بچی"], 0],
+    ["'پھول' کیا ہے؟", ["اسم", "فعل", "حرف", "ضمیر"], 0],
+    ["پاکستان کا قومی زبان کون سی ہے؟", ["پنجابی", "اردو", "سندھی", "پشتو"], 1],
+    ["'بڑا' کا متضاد کیا ہے؟", ["لمبا", "چھوٹا", "اونچا", "موٹا"], 1],
+    ["'میں اسکول جاتا ہوں' میں فعل کون سا ہے؟", ["میں", "اسکول", "جاتا ہوں", "ہوں"], 2],
+    ["'آنکھ' کی جمع کیا ہے؟", ["آنکھیں", "آنکھوں", "آنکھا", "آنکھی"], 0],
+    ["درخت ہمیں کیا دیتے ہیں؟", ["دھواں", "آکسیجن", "پلاسٹک", "شور"], 1],
+    ["'سچ' کا متضاد کیا ہے؟", ["حق", "جھوٹ", "درست", "اچھا"], 1],
+    ["ہفتے میں کتنے دن ہوتے ہیں؟", ["پانچ", "چھ", "سات", "آٹھ"], 2],
+    ["'پانی' کا دوسرا لفظ کیا ہے؟", ["آب", "آگ", "ہوا", "خاک"], 0],
+    ["قائداعظم کا پورا نام کیا تھا؟", ["علامہ اقبال", "محمد علی جناح", "لیاقت علی خان", "سر سید احمد خان"], 1],
+    ["'اچھا' کی مؤنث کیا ہے؟", ["اچھی", "اچھے", "اچھوں", "اچھائی"], 0],
+    ["قلم سے ہم کیا کرتے ہیں؟", ["سنتے ہیں", "لکھتے ہیں", "چلتے ہیں", "کھاتے ہیں"], 1],
+    ["پاکستان کا قومی پھول کون سا ہے؟", ["گلاب", "چنبیلی", "سورج مکھی", "کنول"], 1]
+  ]
+};
+
+let activeQuestions = [], current = 0, selected = null, correct = 0, activeSubject = "";
+
+function startTest(subject) {
+  activeSubject = subject;
+  activeQuestions = [...questionBank[subject]].sort(() => Math.random() - 0.5);
+  current = 0; correct = 0; selected = null;
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  showQuestion();
+}
+function showQuestion() {
+  const q = activeQuestions[current];
+  selected = null;
+  document.getElementById("subjectName").textContent = activeSubject;
+  document.getElementById("counter").textContent = `Question ${current + 1} of ${activeQuestions.length}`;
+  document.getElementById("progress").style.width = `${(current / activeQuestions.length) * 100}%`;
+  document.getElementById("question").textContent = q[0];
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+  q[1].forEach((answer, index) => {
+    const button = document.createElement("button");
+    button.className = "option";
+    button.textContent = `${String.fromCharCode(65 + index)}. ${answer}`;
+    button.onclick = () => {
+      selected = index;
+      document.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
+      button.classList.add("selected");
+      document.getElementById("nextBtn").disabled = false;
+    };
+    options.appendChild(button);
+  });
+  document.getElementById("nextBtn").disabled = true;
+  document.getElementById("nextBtn").textContent = current === activeQuestions.length - 1 ? "Finish test" : "Next question";
+}
+function nextQuestion() {
+  if (selected === null) return;
+  if (selected === activeQuestions[current][2]) correct++;
+  current++;
+  if (current < activeQuestions.length) showQuestion();
+  else showResult();
+}
+function showResult() {
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  const marks = correct * 5;
+  document.getElementById("score").textContent = `${marks} / 90`;
+  document.getElementById("feedback").textContent = `You answered ${correct} out of 18 questions correctly in ${activeSubject}.`;
+  document.getElementById("progress").style.width = "100%";
+}
+function goHome() {
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
